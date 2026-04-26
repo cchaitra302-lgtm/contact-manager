@@ -11,6 +11,8 @@ import ContactList from "./ContactList";
 import ContactDetail from "./ContactDetail";
 import Modal from "./Modal";
 import DarkMode from "./darkmode";
+import Login from "./Login";
+import Register from "./Register";
 
 const API_URL = process.env.REACT_APP_API_URL || "";
 
@@ -19,6 +21,8 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [modal, setModal] = useState({ type: null, contact: null });
+  const [token, setToken] = useState(localStorage.getItem("token") || null);
+  const [authView, setAuthView] = useState("login");
 
   const openModal = (type, contact = null) => setModal({ type, contact });
   const closeModal = () => setModal({ type: null, contact: null });
@@ -82,52 +86,94 @@ function App() {
     }
   };
 
+  const registerUser = async (name, email, password) => {
+    try {
+      const res = await axios.post(API_URL + "/api/users/register", { name, email, password });
+      setToken(res.data.token);
+      localStorage.setItem("token", res.data.token);
+      toast.success("Registered successfully!");
+    } catch (err) {
+      toast.error(err.response?.data?.msg || "Registration failed!");
+    }
+  };
+
+  const logIn = async (email, password) => {
+    try {
+      const res = await axios.post(API_URL + "/api/users/login", { email, password });
+      setToken(res.data.token);
+      localStorage.setItem("token", res.data.token);
+      toast.success("Logged in successfully!");
+    } catch (err) {
+      toast.error(err.response?.data?.msg || "Login failed!");
+    }
+  };
+
+  const logOut = () => {
+    setToken(null);
+    localStorage.removeItem("token");
+    setContacts([]);
+  };
+
   useEffect(() => {
-    getContacts();
-  }, [getContacts]);
+    if (token) {
+      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
+      getContacts();
+    } else {
+      delete axios.defaults.headers.common["Authorization"];
+    }
+  }, [token, getContacts]);
 
   const displayedContacts = searchTerm.length > 0 ? searchResults : contacts;
 
   return (
     <div className="App-container">
-      <Header />
-      <ContactList
-        contacts={displayedContacts}
-        term={searchTerm}
-        searchKeyword={searchHandler}
-        onAdd={() => openModal("add")}
-        onView={(contact) => openModal("detail", contact)}
-        onEdit={(contact) => openModal("edit", contact)}
-        onDelete={removeContactHandler}
-      />
-      <DarkMode />
-
-      {modal.type === "add" && (
-        <Modal onClose={closeModal} title="Add Contact">
-          <AddContact
-            addContactHandler={addContactHandler}
-            onClose={closeModal}
-          />
-        </Modal>
-      )}
-
-      {modal.type === "edit" && modal.contact && (
-        <Modal onClose={closeModal} title="Edit Contact">
-          <EditContact
-            contact={modal.contact}
-            updateContactHandler={updateContactHandler}
-            onClose={closeModal}
-          />
-        </Modal>
-      )}
-
-      {modal.type === "detail" && modal.contact && (
-        <Modal onClose={closeModal} title="Contact Details">
-          <ContactDetail
-            contact={modal.contact}
+      <Header onLogout={token ? logOut : null} />
+      
+      {!token ? (
+        authView === "login" ? 
+          <Login logIn={logIn} openRegister={() => setAuthView("register")} /> : 
+          <Register registerUser={registerUser} openLogin={() => setAuthView("login")} />
+      ) : (
+        <>
+          <ContactList
+            contacts={displayedContacts}
+            term={searchTerm}
+            searchKeyword={searchHandler}
+            onAdd={() => openModal("add")}
+            onView={(contact) => openModal("detail", contact)}
             onEdit={(contact) => openModal("edit", contact)}
+            onDelete={removeContactHandler}
           />
-        </Modal>
+          <DarkMode />
+
+          {modal.type === "add" && (
+            <Modal onClose={closeModal} title="Add Contact">
+              <AddContact
+                addContactHandler={addContactHandler}
+                onClose={closeModal}
+              />
+            </Modal>
+          )}
+
+          {modal.type === "edit" && modal.contact && (
+            <Modal onClose={closeModal} title="Edit Contact">
+              <EditContact
+                contact={modal.contact}
+                updateContactHandler={updateContactHandler}
+                onClose={closeModal}
+              />
+            </Modal>
+          )}
+
+          {modal.type === "detail" && modal.contact && (
+            <Modal onClose={closeModal} title="Contact Details">
+              <ContactDetail
+                contact={modal.contact}
+                onEdit={(contact) => openModal("edit", contact)}
+              />
+            </Modal>
+          )}
+        </>
       )}
 
       <ToastContainer

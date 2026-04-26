@@ -3,12 +3,12 @@ import PropTypes from "prop-types";
 import { toast } from "react-toastify";
 
 const AddContact = ({ addContactHandler }) => {
-  const [contact, setContact] = useState({ name: "", email: "" });
+  const [contact, setContact] = useState({ name: "", email: "", phone: "" });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (contact.name === "" || contact.email === "") {
-      toast.error("All fields are mandatory!");
+      toast.error("Name and Email are mandatory!");
       return;
     }
     await addContactHandler(contact);
@@ -40,6 +40,19 @@ const AddContact = ({ addContactHandler }) => {
           placeholder="john@example.com"
           value={contact.email}
           onChange={(e) => setContact({ ...contact, email: e.target.value })}
+        />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="add-phone">
+          Phone
+        </label>
+        <input
+          id="add-phone"
+          className="form-input"
+          type="text"
+          placeholder="123-456-7890"
+          value={contact.phone}
+          onChange={(e) => setContact({ ...contact, phone: e.target.value })}
         />
       </div>
       <button className="btn-primary" type="submit">

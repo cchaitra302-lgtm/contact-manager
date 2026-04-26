@@ -2,35 +2,37 @@ const express = require("express");
 const router = express.Router();
 const Contact = require("../../models/Contact");
 
+const auth = require("../../middleware/auth");
+
 // @route GET api/contacts/test
 // @description tests contacts route
 // @access Public
 router.get("/test", (req, res) => res.send("Contact route testing!"));
 
 // @route GET api/contacts
-// @description Get all contacts
-// @access Public
-router.get("/", (req, res) => {
-  Contact.find()
+// @description Get all contacts for a user
+// @access Private
+router.get("/", auth, (req, res) => {
+  Contact.find({ user: req.user.id })
     .then((contacts) => res.json(contacts))
     .catch(() => res.status(404).json({ error: "No contacts found" }));
 });
 
 // @route GET api/contacts/contact/:id
 // @description Get single Contact by id
-// @access Public
-router.get("/contact/:id", (req, res) => {
-  Contact.findById(req.params.id)
+// @access Private
+router.get("/contact/:id", auth, (req, res) => {
+  Contact.findOne({ _id: req.params.id, user: req.user.id })
     .then((contact) => res.json(contact))
     .catch(() => res.status(404).json({ error: "No Contact found" }));
 });
 
 // @route POST api/contacts
 // @description add/save Contact
-// @access Public
-router.post("/", (req, res) => {
+// @access Private
+router.post("/", auth, (req, res) => {
   const { name, email, phone } = req.body;
-  Contact.create({ name, email, phone })
+  Contact.create({ name, email, phone, user: req.user.id })
     .then(() => res.json({ msg: "Contact added successfully" }))
     .catch(() =>
       res.status(400).json({ error: "Unable to add this Contact" }),
@@ -39,10 +41,10 @@ router.post("/", (req, res) => {
 
 // @route PUT api/contacts/:id
 // @description Update Contact
-// @access Public
-router.put("/:id", (req, res) => {
+// @access Private
+router.put("/:id", auth, (req, res) => {
   const { name, email, phone } = req.body;
-  Contact.findByIdAndUpdate(req.params.id, { name, email, phone })
+  Contact.findOneAndUpdate({ _id: req.params.id, user: req.user.id }, { name, email, phone })
     .then(() => res.json({ msg: "Updated successfully" }))
     .catch(() =>
       res.status(400).json({ error: "Unable to update the Database" }),
@@ -51,15 +53,15 @@ router.put("/:id", (req, res) => {
 
 // @route DELETE api/contacts/:id
 // @description Delete Contact by id
-// @access Public
-router.delete("/:id", (req, res) => {
+// @access Private
+router.delete("/:id", auth, (req, res) => {
   const contactId = req.params.id;
 
   if (!contactId.match(/^[0-9a-fA-F]{24}$/)) {
     return res.status(400).json({ error: "Invalid contact ID format" });
   }
 
-  Contact.findByIdAndDelete(contactId)
+  Contact.findOneAndDelete({ _id: contactId, user: req.user.id })
     .then((contact) => {
       if (!contact) {
         return res.status(404).json({ error: "No such Contact found" });

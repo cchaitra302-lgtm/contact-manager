@@ -1,0 +1,20 @@
+[
+  {
+    "_id": "29abe62479d12386ae092871",
+    "name": "chaitra",
+    "email": "cchaitra@gmail.com",
+    "password": "$2b$10$Pjb7X0rNe05USoLWZDIaCe7uxgBfLfCk2ksWLrYLq7.1K5hHma.26"
+  },
+  {
+    "_id": "adbff9082fd228b2678e5ce8",
+    "name": "shraddha",
+    "email": "shraddhanayak001@gmail.com",
+    "password": "$2b$10$jdeSLRyMC6q/4FSqIe.hxOBETNCumVJXUddyU36bHc1nvKpACpB0y"
+  },
+  {
+    "_id": "278ce132a73f77878203b64a",
+    "name": "chaitra",
+    "email": "cchaitra302@gmail.com",
+    "password": "$2b$10$ox0lWl6nOlD7RvjESsUNfenYmCzHDwVrsO/cMg3XMsJ4HiKI4fZ8O"
+  }
+]

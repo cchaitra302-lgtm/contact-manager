@@ -13,7 +13,13 @@ const ContactDetail = ({ contact, onEdit }) => {
       <a className="detail-email" href={`mailto:${contact.email}`}>
         {contact.email}
       </a>
-      <button className="btn-secondary" onClick={() => onEdit(contact)}>
+      {contact.phone && (
+        <a className="detail-phone" href={`tel:${contact.phone}`} style={{display: 'block', color: 'var(--text-secondary)', marginTop: '5px', textDecoration: 'none'}}>
+          <i className="fas fa-phone-alt" style={{marginRight: '8px'}} />
+          {contact.phone}
+        </a>
+      )}
+      <button className="btn-secondary" style={{marginTop: '20px'}} onClick={() => onEdit(contact)}>
         <i className="fas fa-pen" />
         {" Edit Contact"}
       </button>

@@ -1,0 +1,30 @@
+[
+  {
+    "_id": "95013802c44cd2e9957f1f24",
+    "name": "chaitra",
+    "email": "cchaitra@gmail.com",
+    "phone": "9535456902",
+    "user": "adbff9082fd228b2678e5ce8"
+  },
+  {
+    "_id": "3818b074514f8d5eb7b23718",
+    "name": "shraddha",
+    "email": "shraddhanayak110@gmail.com",
+    "phone": "8088003591",
+    "user": "adbff9082fd228b2678e5ce8"
+  },
+  {
+    "_id": "d50d78e20e36c9dbb3e56b1e",
+    "name": "chaitra",
+    "email": "cchaitra@gmail.com",
+    "phone": "9535456902",
+    "user": "480f1c149a86939e08b3e843"
+  },
+  {
+    "_id": "2bc1092d7dfddbf46dd9ded5",
+    "name": "shraddha",
+    "email": "shraddhanayak110@gmail.com",
+    "phone": "8088003591",
+    "user": "480f1c149a86939e08b3e843"
+  }
+]
